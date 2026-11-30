@@ -42,6 +42,7 @@ def get(
     max_concurrent_requests: int = 15,
     disable_progress_bar: bool = False,
     staging: bool = False,
+    max_bandwidth: int | None = None,
 ) -> ResponseGet:
     """
     Download originally produced data files.
@@ -151,6 +152,7 @@ def get(
         dry_run=dry_run,
         max_concurrent_requests=max_concurrent_requests,
         disable_progress_bar=disable_progress_bar,
+        max_bandwidth=max_bandwidth,
     )
     return get_function(
         get_request=get_request,

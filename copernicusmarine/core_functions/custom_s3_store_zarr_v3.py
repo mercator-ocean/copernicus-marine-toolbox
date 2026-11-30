@@ -3,19 +3,27 @@ import logging
 import time
 from collections.abc import AsyncIterator, Iterable
 
-import botocore.config
 import botocore.exceptions
-import botocore.session
 from zarr.abc.store import ByteRequest, Store
 from zarr.core.buffer import Buffer, BufferPrototype, default_buffer_prototype
 from zarr.core.common import BytesLike
 
+from copernicusmarine.core_functions.bandwidth_limiter import (
+    BandwidthLimiter,
+    read_s3_body,
+)
 from copernicusmarine.core_functions.sessions import ConfiguredBoto3Session
 
 logger = logging.getLogger("copernicusmarine")
 
 
 class CustomS3StoreZarrV3(Store):
+    """S3 store with an optional download limit shared by its reads.
+
+    ``max_bandwidth`` is in MiB/s. None or zero disables the limit.
+    Each unpickled store has its own independent limit.
+    """
+
     def __init__(
         self,
         endpoint: str,
@@ -24,6 +32,7 @@ class CustomS3StoreZarrV3(Store):
         copernicus_marine_username: str | None = None,
         number_of_retries: int = 9,
         initial_retry_wait_seconds: int = 1,
+        max_bandwidth: int | None = None,
         **kwargs,
     ):
         super().__init__(**kwargs)
@@ -34,6 +43,15 @@ class CustomS3StoreZarrV3(Store):
 
         self.number_of_retries = number_of_retries
         self.initial_retry_wait_seconds = initial_retry_wait_seconds
+
+        if max_bandwidth is not None and max_bandwidth < 0:
+            raise ValueError("max_bandwidth must be non-negative")
+        self.max_bandwidth = max_bandwidth
+        self.limiter = (
+            BandwidthLimiter(max_bandwidth * 1024 * 1024)
+            if max_bandwidth
+            else None
+        )
 
         self._session = None
 
@@ -55,11 +73,17 @@ class CustomS3StoreZarrV3(Store):
         """
         st = self.__dict__.copy()
         st["_session"] = None
+        st["limiter"] = None
         return st
 
     def __setstate__(self, state):
         self.__dict__.update(state)
         self._session = None
+        self.limiter = (
+            BandwidthLimiter(self.max_bandwidth * 1024 * 1024)
+            if self.max_bandwidth
+            else None
+        )
 
     def __eq__(self, value: object) -> bool:
         """Equality comparison."""
@@ -70,6 +94,7 @@ class CustomS3StoreZarrV3(Store):
             and self._endpoint == value._endpoint
             and self._copernicus_marine_username
             == value._copernicus_marine_username
+            and self.max_bandwidth == value.max_bandwidth
         )
 
     async def get(
@@ -87,7 +112,7 @@ class CustomS3StoreZarrV3(Store):
                     bucket_name=self._bucket,
                     object_key=full_key,
                 )
-                res = resp["Body"].read()
+                res = read_s3_body(resp["Body"], self.limiter)
                 return prototype.buffer.from_bytes(res)
             except botocore.exceptions.ClientError as e:
                 status = e.response["ResponseMetadata"]["HTTPStatusCode"]

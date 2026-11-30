@@ -47,7 +47,7 @@ def subset_function(
     subset_response = download_zarr_or_sparse(
         subset_request=subset_request,
         retrieval_service=retrieval_service,
-        tdqm_configuration={"disable": subset_request.disable_progress_bar},
+        tqdm_configuration={"disable": subset_request.disable_progress_bar},
     )
     if subset_response.file_size:
         logger.info(
@@ -89,7 +89,7 @@ def retrieve_metadata_and_check_request(
 def download_zarr_or_sparse(
     subset_request: SubsetRequest,
     retrieval_service: RetrievalService,
-    tdqm_configuration: dict,
+    tqdm_configuration: dict,
 ) -> ResponseSubset:
     if retrieval_service.service_format == CopernicusMarineServiceFormat.ZARR:
         raise_when_all_dataset_requested(subset_request, False)
@@ -111,7 +111,7 @@ def download_zarr_or_sparse(
             is_original_grid=retrieval_service.is_original_grid,
             axis_coordinate_id_mapping=retrieval_service.axis_coordinate_id_mapping,
             dataset_chunking=retrieval_service.dataset_chunking,
-            tdqm_configuration=tdqm_configuration,
+            tqdm_configuration=tqdm_configuration,
         )
     if (
         retrieval_service.service_format

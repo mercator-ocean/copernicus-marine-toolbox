@@ -595,6 +595,7 @@ class GetRequest(BaseModel):
     disable_progress_bar: bool = False
     create_file_list: str | None = None
     max_concurrent_requests: int = 15
+    max_bandwidth: int | None = None
 
     def update(self, new_dict: dict) -> "GetRequest":
         filtered_dict = {
@@ -676,6 +677,7 @@ def create_get_request(
     dry_run: bool,
     max_concurrent_requests: int,
     disable_progress_bar: bool,
+    max_bandwidth: int | None = None,
 ) -> GetRequest:
     logger.debug("Checking username and password...")
     if request_file:
@@ -710,6 +712,7 @@ def create_get_request(
         "username": username,
         "max_concurrent_requests": max_concurrent_requests,
         "disable_progress_bar": disable_progress_bar,
+        "max_bandwidth": max_bandwidth,
     }
     # To be able to distinguish between set and unset values
     if dataset_part:

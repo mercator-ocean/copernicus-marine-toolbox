@@ -158,12 +158,12 @@ def run_concurrently(
     func: Callable[..., _T],
     function_arguments: Sequence[tuple[Any, ...]],
     max_concurrent_requests: int,
-    tdqm_bar_configuration: dict = {},
+    tqdm_bar_configuration: dict = {},
 ) -> list[_T]:
     out = []
     with tqdm(
         total=len(function_arguments),
-        **tdqm_bar_configuration,
+        **tqdm_bar_configuration,
     ) as pbar:
         if max_concurrent_requests <= 0 or not COPERNICUSMARINE_USE_THREADS:
             for function_argument in function_arguments:
@@ -188,12 +188,12 @@ def run_multiprocessors(
     func: Callable[..., _T],
     function_arguments: Sequence[tuple[Any, ...]],
     max_concurrent_requests: int,
-    tdqm_bar_configuration: dict = {},
+    tqdm_bar_configuration: dict = {},
 ) -> list[_T]:
     out = []
     with tqdm(
         total=len(function_arguments),
-        **tdqm_bar_configuration,
+        **tqdm_bar_configuration,
     ) as pbar:
         with concurrent.futures.ProcessPoolExecutor(
             max_workers=max_concurrent_requests,

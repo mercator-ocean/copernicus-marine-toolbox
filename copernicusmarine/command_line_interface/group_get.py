@@ -223,6 +223,12 @@ def cli_get() -> None:
     is_flag=True,
     hidden=True,
 )
+@click.option(
+    "--max-bandwidth",
+    type=click.IntRange(1),
+    default=None,
+    help=documentation_utils.GET["MAX_BANDWIDTH_HELP"],
+)
 @force_download_option
 @log_exception_and_exit
 def get(
@@ -252,6 +258,7 @@ def get(
     log_level: str,
     staging: bool,
     force_download: bool,
+    max_bandwidth: int | None,
 ):
     if log_level == "QUIET":
         logger.disabled = True
@@ -291,6 +298,7 @@ def get(
         dry_run=dry_run,
         max_concurrent_requests=max_concurrent_requests,
         disable_progress_bar=disable_progress_bar,
+        max_bandwidth=max_bandwidth,
     )
 
     response = get_function(get_request, staging)

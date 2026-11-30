@@ -425,7 +425,7 @@ def fetch_product_items(
                 raise_on_error,
             )
         )
-    tdqm_bar_configuration = {
+    tqdm_bar_configuration = {
         "desc": "Fetching products",
         "disable": disable_progress_bar,
         "leave": False,
@@ -436,7 +436,7 @@ def fetch_product_items(
             fetch_collection,
             tasks,
             max_concurrent_requests,
-            tdqm_bar_configuration,
+            tqdm_bar_configuration,
         )
         if result is not None
     ]

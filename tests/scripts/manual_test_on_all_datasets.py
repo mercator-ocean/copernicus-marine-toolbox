@@ -125,7 +125,7 @@ def test_download_variable_and_test_compliance(
         open_dataset_and_snapshot_ncdump,
         running_tasks,
         max_concurrent_requests=concurrent_requests,
-        tdqm_bar_configuration={"disable": False},
+        tqdm_bar_configuration={"disable": False},
     )
     total_transfered_data = 0.0
     total_size_file = 0.0

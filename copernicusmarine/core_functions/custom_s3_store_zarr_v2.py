@@ -2,10 +2,12 @@ import logging
 import time
 from collections.abc import MutableMapping
 
-import botocore.config
 import botocore.exceptions
-import botocore.session
 
+from copernicusmarine.core_functions.bandwidth_limiter import (
+    BandwidthLimiter,
+    read_s3_body,
+)
 from copernicusmarine.core_functions.sessions import ConfiguredBoto3Session
 
 logger = logging.getLogger("copernicusmarine")
@@ -20,6 +22,7 @@ class CustomS3StoreZarrV2(MutableMapping):
         copernicus_marine_username: str | None = None,
         number_of_retries: int = 9,
         initial_retry_wait_seconds: int = 1,
+        max_bandwidth: int | None = None,
     ):
         self._root_path = root_path.lstrip("/")
         self._bucket = bucket
@@ -29,6 +32,13 @@ class CustomS3StoreZarrV2(MutableMapping):
         self.number_of_retries = number_of_retries
         self.initial_retry_wait_seconds = initial_retry_wait_seconds
 
+        self.max_bandwidth = max_bandwidth
+        self.limiter = (
+            BandwidthLimiter(max_bandwidth * 1024 * 1024)
+            if max_bandwidth
+            else None
+        )
+
         self._session = None
 
     def __getstate__(self):
@@ -36,12 +46,19 @@ class CustomS3StoreZarrV2(MutableMapping):
         Ensure boto3 client isn't pickled.
         """
         st = self.__dict__.copy()
-        st["_client"] = None
+        st["_session"] = None
+        st["limiter"] = None
         return st
 
     def __setstate__(self, state):
         self.__dict__.update(state)
         self._session = None
+        self.max_bandwidth = state.get("max_bandwidth")
+        self.limiter = (
+            BandwidthLimiter(self.max_bandwidth * 1024 * 1024)
+            if self.max_bandwidth
+            else None
+        )
 
     def _get_session(self):
         if self._session is None:
@@ -62,7 +79,7 @@ class CustomS3StoreZarrV2(MutableMapping):
                 resp = self._get_session().get_object(
                     bucket_name=self._bucket, object_key=full_key
                 )
-                res = resp["Body"].read()
+                res = read_s3_body(resp["Body"], self.limiter)
                 return res
             except botocore.exceptions.ClientError as e:
                 raise KeyError(key) from e

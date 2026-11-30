@@ -123,13 +123,19 @@ class ConfiguredBoto3Session:
         self.close()
 
     def download_file(
-        self, bucket_name: str, object_key: str, file_path: str
+        self,
+        bucket_name: str,
+        object_key: str,
+        file_path: str,
+        max_bandwidth: int | None = None,
     ) -> None:
         self.s3_client.download_file(
             bucket_name,
             object_key,
             file_path,
-            Config=TransferConfig(use_threads=self.use_threads),
+            Config=TransferConfig(
+                use_threads=self.use_threads, max_bandwidth=max_bandwidth
+            ),
         )
 
     def get_object(self, bucket_name: str, object_key: str) -> Any:

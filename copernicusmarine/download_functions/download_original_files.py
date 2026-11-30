@@ -163,6 +163,7 @@ def download_original_files(
         filenames_out,
         max_concurrent_requests,
         disable_progress_bar,
+        get_request.max_bandwidth,
     )
     return response
 
@@ -263,6 +264,7 @@ def download_files(
     filenames_out: list[pathlib.Path],
     max_concurrent_requests: int,
     disable_progress_bar: bool,
+    max_bandwidth: int | None = None,
 ) -> None:
     for filename_out in filenames_out:
         parent_dir = pathlib.Path(filename_out).parent
@@ -272,14 +274,21 @@ def download_files(
         run_concurrently(
             _download_one_file,
             [
-                (username, endpoint_url, bucket, in_file, str(out_file))
+                (
+                    username,
+                    endpoint_url,
+                    bucket,
+                    in_file,
+                    str(out_file),
+                    max_bandwidth,
+                )
                 for in_file, out_file in zip(
                     filenames_in,
                     filenames_out,
                 )
             ],
             max_concurrent_requests,
-            tdqm_bar_configuration={
+            tqdm_bar_configuration={
                 "disable": disable_progress_bar,
                 "desc": "Downloading files",
             },
@@ -293,7 +302,12 @@ def download_files(
         ) as pbar:
             for in_file, out_file in zip(filenames_in, filenames_out):
                 _download_one_file(
-                    username, endpoint_url, bucket, in_file, str(out_file)
+                    username,
+                    endpoint_url,
+                    bucket,
+                    in_file,
+                    str(out_file),
+                    max_bandwidth,
                 )
                 pbar.update(1)
 
@@ -640,6 +654,7 @@ def _download_one_file(
     bucket: str,
     file_in: str,
     file_out: str,
+    max_bandwidth: int | None = None,
 ) -> None:
     with ConfiguredBoto3Session(
         endpoint_url,
@@ -655,6 +670,7 @@ def _download_one_file(
             bucket,
             file_in.replace(f"s3://{bucket}/", ""),
             file_out,
+            max_bandwidth=max_bandwidth,
         )
 
     try:

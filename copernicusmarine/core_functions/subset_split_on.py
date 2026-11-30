@@ -156,7 +156,7 @@ def subset_split_on_function(
             func=download_zarr_or_sparse,
             function_arguments=download_function_parameters,
             max_concurrent_requests=concurrent_processes,
-            tdqm_bar_configuration={
+            tqdm_bar_configuration={
                 "disable": subset_request.disable_progress_bar,
                 "desc": "Downloading Files",
             },

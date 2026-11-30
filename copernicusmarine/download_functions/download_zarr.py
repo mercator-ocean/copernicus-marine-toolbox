@@ -132,7 +132,7 @@ def download_zarr(
     axis_coordinate_id_mapping: dict[str, str],
     dataset_chunking: DatasetChunking | None,
     is_original_grid: bool,
-    tdqm_configuration: dict,
+    tqdm_configuration: dict,
 ) -> ResponseSubset:
     (
         dataset,
@@ -236,17 +236,17 @@ def download_zarr(
         return response
 
     current = current_process()
-    if "position" not in tdqm_configuration and current._identity:
-        tdqm_configuration["position"] = current._identity[0]
+    if "position" not in tqdm_configuration and current._identity:
+        tqdm_configuration["position"] = current._identity[0]
     if (
-        "disable" not in tdqm_configuration
-        or not tdqm_configuration["disable"]
+        "disable" not in tqdm_configuration
+        or not tqdm_configuration["disable"]
     ) and subset_request.file_format == "csv":
-        tdqm_configuration["disable"] = True
+        tqdm_configuration["disable"] = True
 
     bar_format = "{l_bar}{bar}| [{elapsed}<{remaining}]"
     with TqdmCallback(
-        **tdqm_configuration,
+        **tqdm_configuration,
         bar_format=bar_format,
     ):
         _save_dataset_locally(
