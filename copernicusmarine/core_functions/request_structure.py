@@ -1,6 +1,5 @@
 import fnmatch
 import importlib.util
-import json
 import logging
 import os
 import pathlib
@@ -8,6 +7,7 @@ import re
 from datetime import datetime
 from typing import Any, Type, TypeVar
 
+import json5
 import pandas as pd
 from dateutil.tz import UTC
 from pydantic import BaseModel, ValidationError, field_validator
@@ -133,7 +133,7 @@ class SubsetRequest(BaseModel):
         username: str | None = None,
     ) -> SubsetRequest_:
         with open(filepath) as json_file:
-            json_content = json.load(json_file)
+            json_content = json5.load(json_file)
         if username:
             json_content["username"] = username
         json_content.pop("credentials_file", None)
@@ -332,7 +332,7 @@ def create_subset_request(
         raise MutuallyExclusiveArguments("overwrite", "skip_existing")
     if request_file:
         with open(request_file) as json_file:
-            json_content = json.load(json_file)
+            json_content = json5.load(json_file)
         if "username" in json_content and not username:
             username = json_content["username"]
         if "password" in json_content and not password:
@@ -630,7 +630,8 @@ class GetRequest(BaseModel):
         self.__dict__.update(type_enforced_dict)
 
     def from_file(self, filepath: pathlib.Path):
-        json_file = json.load(open(filepath))
+        with open(filepath) as f:
+            json_file = json5.load(f)
         json_with_mapped_options = {}
         for key, val in json_file.items():
             if key in MAPPING_REQUEST_FILES_AND_REQUEST_OPTIONS:
@@ -680,7 +681,7 @@ def create_get_request(
     logger.debug("Checking username and password...")
     if request_file:
         with open(request_file) as json_file:
-            json_content = json.load(json_file)
+            json_content = json5.load(json_file)
         if "username" in json_content and not username:
             username = json_content["username"]
         if "password" in json_content and not password:

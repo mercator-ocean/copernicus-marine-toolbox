@@ -27,6 +27,41 @@ def build_command(filepath: Path, command: str):
 
 
 class TestRequestFiles:
+    def test_subset_request_with_request_file_with_comments(self, tmp_path):
+        file_content = """
+{
+  "dataset_id": "METOFFICE-GLO-SST-L4-NRT-OBS-SST-V2", // This is a comment
+  // Another comment
+  "dataset_version": "default",
+  "end_datetime": "2026-01-21",
+  /**
+   * This is a block comment
+   */
+  "maximum_latitude": 0.1,
+  "maximum_longitude": 0.1,
+  "minimum_latitude": 0.0,
+  "minimum_longitude": 0.0,
+  "service": "arco-geo-series",
+  "start_datetime": "2025-01-01",
+  "variables": ["analysed_sst"]
+}
+"""
+
+        filepath = tmp_path / "request_file.json"
+        filepath.write_text(file_content, encoding="utf-8")
+
+        command = build_command(filepath, "subset")
+        command += [
+            "--output-directory",
+            f"{tmp_path}",
+            "-r",
+            "all",
+        ]
+
+        self.output = execute_in_terminal(command)
+        assert self.output.returncode == 0
+        assert 'Selected dataset version: "default"' in self.output.stderr
+
     def test_subset_request_with_request_file(self, tmp_path):
         # TODO: add a snapshot of the result: ncdump or str(dataset)
         # problem is that it is difficult to have sorting
