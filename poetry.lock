@@ -4607,4 +4607,4 @@ extra = ["geopandas", "netcdf4", "rioxarray"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "fc43bd23caaa25c292dd2069d31a98e94cbcbb9625eab533c825140ebaae8110"
+content-hash = "08318c9c37243b59038f22ce57d069a1d90a52fbbaff133c704450ec40253f48"
