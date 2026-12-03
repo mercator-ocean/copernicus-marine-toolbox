@@ -414,7 +414,7 @@ class TestDescribe:
         assert len(maybe_default_part) == 0
 
     def when_I_run_copernicus_marine_describe_with_contains_option(self):
-        filter_token = "OMI_HEALTH_CHL_GLOBAL_OCEANCOLOUR_oligo_n"
+        filter_token = "OMI_EXTREME_WAVE_NORTHWESTSHELF"
         command = [
             "copernicusmarine",
             "describe",
@@ -428,31 +428,20 @@ class TestDescribe:
         assert len(json_result["products"]) == 2
         assert (
             json_result["products"][0]["product_id"]
-            == "OMI_HEALTH_CHL_GLOBAL_OCEANCOLOUR_oligo_nag_area_mean"
+            == "OMI_EXTREME_WAVE_NORTHWESTSHELF_recent_changes"
         )
-        # TODO: replace by the values when we know they are right
-        # assert json_result["products"][0]["production_center"] == "PML (UK)"
-        # assert (
-        #     json_result["products"][0]["thumbnail_url"]
-        #     == "https://catalogue.marine.copernicus.eu/documents/IMG/OMI_HEALTH_CHL_GLOBAL_OCEANCOLOUR_oligo_nag_area_mean.png"  # noqa
-        # )
         assert (
             json_result["products"][0]["title"]
-            == "North Atlantic Gyre Area Chlorophyll-a time series and trend from Observations Reprocessing"  # noqa
+            == "European North West Shelf extreme wave events"
         )
 
         assert (
             json_result["products"][1]["product_id"]
-            == "OMI_HEALTH_CHL_GLOBAL_OCEANCOLOUR_oligo_npg_area_mean"
+            == "OMI_EXTREME_WAVE_NORTHWESTSHELF_swh_mean_and_anomaly_obs"
         )
-        # assert json_result["products"][1]["production_center"] == "PML (UK)"
-        # assert (
-        #     json_result["products"][1]["thumbnail_url"]
-        #     == "https://catalogue.marine.copernicus.eu/documents/IMG/OMI_HEALTH_CHL_GLOBAL_OCEANCOLOUR_oligo_npg_area_mean.png"  # noqa
-        # )
         assert (
             json_result["products"][1]["title"]
-            == "North Pacific Gyre Area Chlorophyll-a time series and trend from Observations Reprocessing"  # noqa
+            == "North West Shelf significant wave height extreme variability mean and anomaly (observations)"  # noqa
         )
 
     def when_I_run_copernicus_marine_describe_including_datasets(self):
