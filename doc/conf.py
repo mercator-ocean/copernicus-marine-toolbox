@@ -1,7 +1,9 @@
 import datetime
+import logging
 import os
 
 import toml
+from docutils import nodes
 from sphinx.builders.html import StandaloneHTMLBuilder
 
 data = toml.load("../pyproject.toml")
@@ -175,15 +177,16 @@ StandaloneHTMLBuilder.supported_image_types = [
 # -- Options for myst_nb --------------------------------------------------
 # https://myst-nb.readthedocs.io/en/latest/configuration.html#config-intro
 
-# The notebooks are executed at build time so that the toolbox version they
-# display is always up to date. All the other code cells need Copernicus
-# Marine credentials, so they are tagged "skip-execution" and keep the
-# outputs stored in the notebook.
+# The notebooks are executed at build time so that their outputs are always
+# up to date. Read the Docs provides the Copernicus Marine credentials through
+# the COPERNICUSMARINE_SERVICE_USERNAME and COPERNICUSMARINE_SERVICE_PASSWORD
+# environment variables. Cells with placeholder credentials are tagged
+# "skip-execution".
 nb_execution_mode = "force"
-nb_execution_timeout = 300
+nb_execution_timeout = 600
 nb_execution_raise_on_error = True
 nb_execution_show_tb = True
-# Run in a temporary directory so no generated file ends up in doc/
+# Run in a temporary directory so downloaded files do not end up in doc/
 nb_execution_in_temp = True
 
 # -- Custom RST epilog --------------------------------------------------
@@ -204,3 +207,41 @@ rst_epilog = """
 .. |download_linux_239_extra| replace:: `copernicusmarine_linux_2.39-extra <https://github.com/mercator-ocean/copernicus-marine-toolbox/releases/download/v{0}/copernicusmarine_linux-glibc-2.39-extra.cli>`__
 .. |download_windows_extra| replace:: `copernicusmarine-extra <https://github.com/mercator-ocean/copernicus-marine-toolbox/releases/download/v{0}/copernicusmarine-extra.exe>`__
 """.format(version, python_constraint)
+
+
+# -- Fail the build when a documented command fails ---------------------------
+# sphinxcontrib-programoutput only emits a warning when a command returns an
+# unexpected code (and inserts an error message in the page when a command
+# cannot be run). We want an error instead of rendering a wrong documentation.
+
+_failed_commands: list[str] = []
+
+
+class _ProgramOutputFailureHandler(logging.Handler):
+    def emit(self, record: logging.LogRecord) -> None:
+        _failed_commands.append(record.getMessage())
+
+
+def _collect_commands_not_run(app, doctree) -> None:
+    for message in doctree.findall(nodes.system_message):
+        # astext() would prefix the text with "source:line: (ERROR/6)"
+        text = " ".join(child.astext() for child in message.children)
+        if text.startswith("Command ") and "failed:" in text:
+            _failed_commands.append(f"{app.env.docname}: {text}")
+
+
+def _fail_if_commands_failed(app, exception) -> None:
+    if exception is None and _failed_commands:
+        raise RuntimeError(
+            "Some commands of the documentation failed:\n"
+            + "\n".join(_failed_commands)
+        )
+
+
+def setup(app):
+    logging.getLogger("sphinx.contrib.programoutput").addHandler(
+        _ProgramOutputFailureHandler(level=logging.WARNING)
+    )
+    # after sphinxcontrib.programoutput replaced its nodes (priority 500)
+    app.connect("doctree-read", _collect_commands_not_run, priority=900)
+    app.connect("build-finished", _fail_if_commands_failed)

@@ -14,17 +14,9 @@ The ``subset`` command allows you to remotely subset a dataset based on variable
 
 **Returns:**
 
-.. code-block:: bash
-
-  INFO - 2026-03-31T15:25:20Z - Selected dataset version: "202406"
-  INFO - 2026-03-31T15:25:20Z - Selected dataset part: "default"
-  INFO - 2026-03-31T15:25:24Z - Total size of the download: 13.53 KB.
-  {
-    "file_size": "0.01 MB",
-    "data_transfer_size": "0.49 MB",
-    "status": "000",
-    "message": "The request was successful."
-  }
+.. program-output:: cd "$(mktemp -d)" && copernicusmarine subset --dataset-id cmems_mod_glo_phy_anfc_0.083deg_P1M-m --start-datetime 2026-01-01 --end-datetime 2026-01-03 --minimum-longitude 0.0 --maximum-longitude 0.1 --minimum-latitude 28.0 --maximum-latitude 28.1 --disable-progress-bar
+   :shell:
+   :language: text
 
 Using log level DEBUG, a summary of the dataset subset is displayed. Check the :ref:`documentation about log-level option <log-level>` for more information.
 

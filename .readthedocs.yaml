@@ -18,6 +18,8 @@ build:
 # Build documentation in the "docs/" directory with Sphinx
 sphinx:
   configuration: doc/conf.py
+  # Any warning (including a failing documented command) fails the build
+  fail_on_warning: true
 
 conda:
   environment: conda_environment_sphinx.yaml

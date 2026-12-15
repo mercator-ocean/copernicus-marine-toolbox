@@ -30,6 +30,39 @@ class TestGetSync:
             tmp_path, False
         )
 
+    def test_get_sync_delete_dry_run_does_not_delete_files(self, tmp_path):
+        self.when_I_get_some_native_files_with_sync(tmp_path, False)
+        self.when_I_add_a_file_locally(tmp_path, False)
+        self.then_command_sync_delete_with_dry_run_should_not_delete_it(
+            tmp_path
+        )
+
+    def test_get_sync_reports_new_files_as_downloaded(self, tmp_path):
+        self.command = [
+            "copernicusmarine",
+            "get",
+            "--dataset-id",
+            "cmems_mod_arc_bgc_my_ecosmo_P1D-m",
+            "--sync",
+            "--dry-run",
+            "--filter",
+            "*202105/2007/01/2007011*",
+            "--dataset-version",
+            "202105",
+            "-o",
+            f"{tmp_path}",
+            "-r",
+            "file_path,file_status",
+        ]
+        self.output = execute_in_terminal(self.command, safe_quoting=True)
+        assert self.output.returncode == 0
+        response_get = json.loads(self.output.stdout)
+        assert response_get["files"]
+        file_statuses = {
+            file_get["file_status"] for file_get in response_get["files"]
+        }
+        assert file_statuses == {"DOWNLOADED"}
+
     # TODO: once we have a clear view on how to handle the relation
     #     of no_directories and sync_delete, we can adress this.
     # def test_get_sync_delete_no_directories(self, tmp_path):
@@ -307,3 +340,38 @@ class TestGetSync:
             ).get_path()
         assert f"{tmp_path}{file_to_check}" in self.output.stderr
         assert os.path.isfile(f"{tmp_path}{file_to_check}") is False
+
+    def then_command_sync_delete_with_dry_run_should_not_delete_it(
+        self, tmp_path
+    ):
+        self.command = [
+            "copernicusmarine",
+            "get",
+            "--dataset-id",
+            "cmems_mod_arc_bgc_my_ecosmo_P1D-m",
+            "--sync-delete",
+            "--dry-run",
+            "--filter",
+            "*202105/2007/01/2007011*",
+            "--dataset-version",
+            "202105",
+            "-o",
+            f"{tmp_path}",
+            "-r",
+            "files_deleted",
+        ]
+        self.output = execute_in_terminal(self.command, safe_quoting=True)
+        assert self.output.returncode == 0
+        assert (
+            "Some files would be deleted due to sync delete:"
+            in self.output.stderr
+        )
+        file_to_check = FileToCheck(
+            "/ARCTIC_MULTIYEAR_BGC_002_005"
+            "/cmems_mod_arc_bgc_my_ecosmo_P1D-m_202105"
+            "/2007/01/"
+            "20070120_dm-25km-NERSC-MODEL-ECOSMO-ARC-RAN-fv2.0.nc"
+        ).get_path()
+        response_get = json.loads(self.output.stdout)
+        assert response_get["files_deleted"] == [f"{tmp_path}{file_to_check}"]
+        assert os.path.isfile(f"{tmp_path}{file_to_check}") is True

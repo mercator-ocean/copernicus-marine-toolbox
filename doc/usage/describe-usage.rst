@@ -172,7 +172,7 @@ The output will be something like this:
 
 
 ``--dataset_id`` and ``--product_id`` options
------------------------------------------
+----------------------------------------------
 
 Calling the whole catalogue can be time-consuming. If you know the dataset or product you are looking for, you can use the ``dataset_id`` or ``product_id`` options.
 It will drastically reduce the time to get the information you need.
@@ -188,32 +188,9 @@ Let's filter to exclude services and return only datasets and product_id for sim
 
 The output will be something like this:
 
-.. code-block:: json
-
-    {
-        "products": [
-            {
-            "product_id": "GLOBAL_MULTIYEAR_PHY_001_030",
-            "datasets": [
-                {
-                "dataset_id": "cmems_mod_glo_phy_my_0.083deg_P1D-m",
-                "dataset_name": "daily mean fields from Global Ocean Physics Analysis and Forecast updated Daily",
-                "versions": [
-                    {
-                    "label": "202311",
-                    "parts": [
-                        {
-                        "name": "default",
-                        "released_date": "2023-11-30T11:00:00.000Z"
-                        }
-                    ]
-                    }
-                ]
-                }
-            ]
-            }
-        ]
-    }
+.. program-output:: copernicusmarine describe -i cmems_mod_glo_phy_my_0.083deg_P1D-m -e services -r datasets,product_id --disable-progress-bar
+   :nostderr:
+   :language: json
 
 .. note::
 

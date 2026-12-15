@@ -414,9 +414,10 @@ class CopernicusMarineService(BaseModel):
 
     def get_variables_names_mapping(self) -> dict[str, list[str]]:
         """
-        Returns a mapping between the variable standard_name and short_name:
+        Returns a mapping between the variable standard_name and short_name.
 
-        Example:
+        Example::
+
             {
                 "sea_surface_temperature": ["sst"],
                 "sea_surface_salinity": ["sss"],

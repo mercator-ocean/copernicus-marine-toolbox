@@ -24,3 +24,12 @@ New Features
 ^^^^^^^^^^^^
 
 * Added a missing feature for sparse datasets. Sparse datasets can now be subsetted by specifying the standard names of the variables.
+
+Get
+---
+
+Fixes
+^^^^^
+
+* Fixed the ``sync-delete`` option deleting local files when used with the ``dry-run`` option. With ``dry-run``, the files that would be deleted are now only logged and listed in the ``files_deleted`` field of the response.
+* Fixed the ``file_status`` of files that do not exist locally being reported as ``OVERWRITTEN`` when using the ``sync`` or ``sync-delete`` options. These files are now reported as ``DOWNLOADED``.
