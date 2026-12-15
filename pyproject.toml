@@ -59,7 +59,7 @@ black = "^26.10.1"
 
 
 [tool.ruff]
-line-length = 100
+line-length = 88
 extend-exclude = [
     "tests/resources",
     "copernicusmarine/command_line_interface/copernicus_marine.py",
