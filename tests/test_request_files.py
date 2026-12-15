@@ -56,6 +56,7 @@ class TestRequestFiles:
             f"{tmp_path}",
             "-r",
             "all",
+            "--dry-run",
         ]
 
         self.output = execute_in_terminal(command)
