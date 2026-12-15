@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, windows-latest, cmt-runners]
+        os: [macos-latest, windows-latest, cmt-runners]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:

@@ -65,6 +65,7 @@ DEFAULT_TRUSTED_USERNAME = "from-python-tests-copernicusmarine"
 
 
 def credentials_check_is_disabled() -> bool:
+    """DO NOT USE, EVER."""
     return os.getenv("CREDENTIALS_CHECK_DISABLED_ENV_VAR", "False") == "True"
 
 
