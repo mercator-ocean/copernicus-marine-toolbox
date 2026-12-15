@@ -64,7 +64,7 @@ ORIGINAL_GRID_DATASETS = [
     ],
     [
         "cmems_mod_arc_phy_anfc_nextsim_hm",
-        "2020",
+        "2026",
         "-10000",
         "-8000",
         "-10000",
@@ -72,7 +72,7 @@ ORIGINAL_GRID_DATASETS = [
     ],
     [
         "cmems_mod_arc_phy_anfc_nextsim_P1M-m",
-        "2020",
+        "2026",
         "-10000",
         "-8000",
         "-10000",
@@ -102,12 +102,12 @@ ORIGINAL_GRID_DATASETS = [
         "-299378.0",
         "-250378.0",
     ],
-    ["cmems_mod_arc_bgc_anfc_ecosmo_P1D-m", "2020"],
-    ["cmems_mod_arc_bgc_anfc_ecosmo_P1M-m", "2020"],
-    ["cmems_mod_arc_phy_anfc_6km_detided_PT1H-i", "2022"],
-    ["cmems_mod_arc_phy_anfc_6km_detided_PT6H-m", "2024"],
-    ["cmems_mod_arc_phy_anfc_6km_detided_P1D-m", "2024"],
-    ["cmems_mod_arc_phy_anfc_6km_detided_P1M-m", "2024"],
+    ["cmems_mod_arc_bgc_anfc_ecosmo_P1D-m", "2026"],
+    ["cmems_mod_arc_bgc_anfc_ecosmo_P1M-m", "2026"],
+    ["cmems_mod_arc_phy_anfc_6km_detided_PT1H-i", "2026"],
+    ["cmems_mod_arc_phy_anfc_6km_detided_PT6H-m", "2026"],
+    ["cmems_mod_arc_phy_anfc_6km_detided_P1D-m", "2026"],
+    ["cmems_mod_arc_phy_anfc_6km_detided_P1M-m", "2026"],
     # "dataset-topaz6-arc-15min-3km-be", # not yet available
     ["cmems_mod_arc_bgc_my_ecosmo_P1D-m", "2020"],
     ["cmems_mod_arc_bgc_my_ecosmo_P1M", "2020"],
@@ -295,9 +295,9 @@ class TestOriginalGridDatasets:
         assert len(coordinates) == 4
 
     def test_originalGrid_works_when_subsetting(self):
-        for dataset_info in ORIGINAL_GRID_DATASETS:
+        for i, dataset_info in enumerate(ORIGINAL_GRID_DATASETS):
             if random.randrange(start=100) > 80:
-                print(f"running dataset {dataset_info[0]}")
+                print(f"running dataset {dataset_info[0]}, with index {i} ")
                 self.run_one_dataset(dataset_info)
 
     def run_one_dataset(self, dataset_info):
@@ -366,9 +366,9 @@ class TestOriginalGridDatasets:
             "--minimum-y",
             "-100",
             "-t",
-            "2020",
+            "2026",
             "-T",
-            "2020",
+            "2026",
             "--dry-run",
         ]
         self.output = execute_in_terminal(command)
