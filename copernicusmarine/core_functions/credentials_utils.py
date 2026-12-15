@@ -68,15 +68,20 @@ def credentials_check_is_disabled() -> bool:
     return os.getenv("CREDENTIALS_CHECK_DISABLED_ENV_VAR", "False") == "True"
 
 
+_in_memory_credentials: tuple[str, str] | None = None
+
+
 class CredentialsCannotBeNone(Exception):
     """
     Exception raised when credentials are not set.
 
     To use the Copernicus Marine Service, you need to provide a username and
     a password. You can set them as environment variables or pass them as
-    arguments to the function or use the :func:`~copernicusmarine.login` command.
+    arguments to the function or use the :func:`~copernicusmarine.login`
+    command.
     To register and create your valid credentials, please visit the
-    Copernicus Marine `registration page <https://data.marine.copernicus.eu/register>`_
+    Copernicus Marine
+    `registration page <https://data.marine.copernicus.eu/register>`_
     """
 
 
@@ -85,28 +90,32 @@ class InvalidUsernameOrPassword(Exception):
     Exception raised when the username or password are invalid.
 
     To register and create your valid credentials, please visit:
-    Copernicus Marine `registration page <https://data.marine.copernicus.eu/register>`_
+    Copernicus Marine
+    `registration page <https://data.marine.copernicus.eu/register>`_
     """
 
 
 class CouldNotConnectToAuthenticationSystem(Exception):
     """
-    Exception raised when the client could not connect to the authentication system.
+    Exception raised when the client could not connect to the authentication
+    system.
 
     Please check the following common problems:
 
     - Check your internet connection
     - Make sure to authorize ``auth.marine.copernicus.eu`` domain
 
-    If none of this worked, maybe the authentication system is down, please try again later.
-    """  # noqa: E501
+    If none of this worked, maybe the authentication system is down,
+    please try again later.
+    """
 
 
 def _warning_netrc_deprecated_hosts():
     logger.warning(
-        "The following hosts are deprecated and will be removed in future versions: "
-        f"{DEPRECATED_HOSTS}. "
-        "Please update your netrc file to use the authentication system domain: "
+        "The following hosts are deprecated and will be removed "
+        f"in future versions: {DEPRECATED_HOSTS}. "
+        "Please update your netrc file to use the authentication "
+        "system domain: "
         f"{COPERNICUS_MARINE_AUTH_SYSTEM_DOMAIN}."
     )
 
@@ -181,8 +190,8 @@ def _retrieve_credential_from_prompt(
 ) -> str:
     if credential_type == "username":
         logger.info(
-            "Downloading Copernicus Marine data requires a Copernicus Marine username "
-            "and password, sign up for free at:"
+            "Downloading Copernicus Marine data requires a Copernicus "
+            "Marine username and password, sign up for free at:"
             " https://data.marine.copernicus.eu/register"
         )
     return click.prompt(
@@ -257,8 +266,9 @@ def try_use_existing_credentials_file(
         overwrite = click.confirm(
             f"File {saved_configuration_file} already exists "
             "but contains invalid credentials. "
-            "Use --force-overwrite combined with credentials (specified by arguments, "
-            "netrc file or environment variables) to always overwrite. "
+            "Use --force-overwrite combined with credentials "
+            "(specified by arguments, netrc file or environment variables) "
+            "to always overwrite. "
             "Do you want to overwrite?"
         )
         if not overwrite:
@@ -394,7 +404,8 @@ def copernicusmarine_validate_and_get_user(
         logger.info("No credentials found.")
         logger.info(
             "Please provide credentials as arguments or environment "
-            "variables, or use the 'login' command to create a credentials file."
+            "variables, or use the 'login' command to create "
+            "a credentials file."
         )
     return None
 
@@ -432,7 +443,8 @@ def create_copernicusmarine_configuration_file(
 
 def _check_credentials_with_cas(username: str, password: str) -> str | None:
     """
-    Check the credentials with the Copernicus Marine Authentication System (CAS).
+    Check the credentials with the Copernicus Marine Authentication System
+    (CAS).
     Returns the username if the credentials are valid, None otherwise.
     Raises if the connection to the authentication system fails.
     """
@@ -511,6 +523,11 @@ def get_credential(
     hide_input: bool,
     credentials_file: pathlib.Path | None,
 ) -> str:
+    if not credential and _in_memory_credentials is not None:
+        logger.debug("Credentials loaded from memory")
+        return _in_memory_credentials[
+            0 if credential_type == "username" else 1
+        ]
     if not credential:
         credential = _retrieve_credential_from_environment_variable(
             credential_type
@@ -613,6 +630,26 @@ def _get_credential_from_environment_variable_or_prompt(
     return credential
 
 
+def validate_and_store_credentials_in_memory(
+    username: str | None,
+    password: str | None,
+) -> bool:
+    global _in_memory_credentials
+    username = _get_credential_from_environment_variable_or_prompt(
+        username, "username", False
+    )
+    password = _get_credential_from_environment_variable_or_prompt(
+        password, "password", True
+    )
+    if not _validate_and_get_user(username, password):
+        logger.error("Invalid credentials.")
+        logger.info(RECOVER_YOUR_CREDENTIALS_MESSAGE)
+        return False
+    _in_memory_credentials = (username, password)
+    logger.info("Credentials stored in memory for this Python process.")
+    return True
+
+
 def credentials_file_builder(
     username: str | None,
     password: str | None,
@@ -621,7 +658,8 @@ def credentials_file_builder(
 ) -> tuple[pathlib.Path | None, bool]:
     """
     Returns:
-        a path to the configuration file: if none, the credentials are not valid
+        a path to the configuration file: if none, the credentials
+        are not valid
 
         a boolean that indicates
         if the user aborted the creation of the configuration file
