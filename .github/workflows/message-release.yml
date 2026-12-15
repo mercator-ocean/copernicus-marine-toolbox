@@ -30,6 +30,7 @@ jobs:
               "- [ ] Changelog updated with the new version",
               "- [ ] Target a branch with name 'main' or 'release/**'",
               "- [ ] End-of-life table updated",
+              "- [ ] Dependency summary table in 'end-of-life.rst' updated (add a row for a new minor version or update the current one)",
               "",
               "If not, please update 'main' branch or this PR if you are not targeting the 'main' branch.",
             ];

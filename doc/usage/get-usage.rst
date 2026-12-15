@@ -45,11 +45,9 @@ If the user inputs a filename that ends in ``.txt``, it will contain only the fu
 
 The content of ``selected_files_for_2021.txt`` would be:
 
-.. code-block:: text
-
-    s3://mdl-native-10/native/IBI_MULTIYEAR_PHY_005_002/cmems_mod_ibi_phy-temp_my_0.027deg_P1M-m_202511/2021/CMEMS_v6r1_IBI_PHY_MY_NL_01mav_temp_20210101_20210131_R20251125_RE01.nc
-    s3://mdl-native-10/native/IBI_MULTIYEAR_PHY_005_002/cmems_mod_ibi_phy-temp_my_0.027deg_P1M-m_202511/2021/CMEMS_v6r1_IBI_PHY_MY_NL_01mav_temp_20210201_20210228_R20251125_RE01.nc
-    [...]
+.. program-output:: cd "$(mktemp -d)" && copernicusmarine get --dataset-id cmems_mod_ibi_phy-temp_my_0.027deg_P1M-m --filter "*2021*" --create-file-list selected_files_for_2021.txt --disable-progress-bar --log-level QUIET > /dev/null && test -s selected_files_for_2021.txt && head -n 2 selected_files_for_2021.txt && echo "[...]"
+   :shell:
+   :language: text
 
 If the user inputs a filename that ends in ``.csv``, it will contain columns separated by a comma: ``filename``, ``size`` (in Bytes), ``last_modified_datetime``, and ``etag``. It is **not** directly compatible with the ``--file-list`` option and would require post-processing.
 
@@ -61,11 +59,9 @@ If the user inputs a filename that ends in ``.csv``, it will contain columns sep
 
 The content of ``selected_files_for_2021.csv`` would be:
 
-.. code-block:: text
-
-    filename,size,last_modified_datetime,etag
-    s3://mdl-native-10/native/IBI_MULTIYEAR_PHY_005_002/cmems_mod_ibi_phy-temp_my_0.027deg_P1M-m_202511/2021/CMEMS_v6r1_IBI_PHY_MY_NL_01mav_temp_20210101_20210131_R20251125_RE01.nc,49558406.0,2025-10-02T12:01:01.149000+00:00,"f04e74284d48a11234bf25231fbdee15-6"
-    [...]
+.. program-output:: cd "$(mktemp -d)" && copernicusmarine get --dataset-id cmems_mod_ibi_phy-temp_my_0.027deg_P1M-m --filter "*2021*" --create-file-list selected_files_for_2021.csv --disable-progress-bar --log-level QUIET > /dev/null && test -s selected_files_for_2021.csv && head -n 2 selected_files_for_2021.csv && echo "[...]"
+   :shell:
+   :language: text
 
 About ``--sync`` option
 ------------------------

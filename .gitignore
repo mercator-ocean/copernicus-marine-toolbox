@@ -11,6 +11,7 @@ dist/
 
 # Sphinx documentation html build
 doc/_build/
+doc/_generated/
 
 # Jupyter notebook checkpoints
 **/.ipynb_checkpoints/

@@ -130,10 +130,14 @@ def download_original_files(
             output_directory=get_request.output_directory,
         )
         if files_headers.files_to_delete:
-            logger.info("Some files will be deleted due to sync delete:")
+            if get_request.dry_run:
+                logger.info("Some files would be deleted due to sync delete:")
+            else:
+                logger.info("Some files will be deleted due to sync delete:")
             for file_to_delete in files_headers.files_to_delete:
                 logger.info(file_to_delete)
-                file_to_delete.unlink()
+                if not get_request.dry_run:
+                    file_to_delete.unlink()
     if files_headers.total_size == 0:
         logger.info("No data to download")
         if not files_headers.files_to_delete:
@@ -539,18 +543,18 @@ def _check_should_be_overwritten(
     overwrite: bool,
     no_directories: bool,
 ) -> bool:
-    return (
-        overwrite
-        and _check_already_exists(filename, directory_out, no_directories)
-        or (
-            sync
-            and _check_needs_to_be_synced(
-                filename,
-                size,
-                last_modified_datetime,
-                directory_out,
-                no_directories,
-            )
+    # A file can only be overwritten if it already exists locally:
+    # with sync, a missing file "needs to be synced" but is a new download
+    if not _check_already_exists(filename, directory_out, no_directories):
+        return False
+    return overwrite or (
+        sync
+        and _check_needs_to_be_synced(
+            filename,
+            size,
+            last_modified_datetime,
+            directory_out,
+            no_directories,
         )
     )
 
