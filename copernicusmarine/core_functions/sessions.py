@@ -63,8 +63,7 @@ def get_configured_boto3_session(
     endpoint_url: str,
     operation_type: list[Literal["ListObjectsV2", "HeadObject", "GetObject"]],
     username: str | None = None,
-    return_ressources: bool = False,
-) -> tuple[Any, Any]:
+) -> Any:
     config_boto3 = botocore.config.Config(
         signature_version=botocore.UNSIGNED,
         retries={"max_attempts": 10, "mode": "adaptive"},
@@ -83,14 +82,8 @@ def get_configured_boto3_session(
             f"before-call.s3.{operation}",
             create_custom_query_function(username),
         )
-    if not return_ressources:
-        return s3_client, None
-    s3_resource = boto3.resource(
-        "s3",
-        config=config_boto3,
-        endpoint_url=endpoint_url,
-    )
-    return s3_client, s3_resource
+
+    return s3_client
 
 
 class ConfiguredBoto3Session:
@@ -101,20 +94,16 @@ class ConfiguredBoto3Session:
             Literal["ListObjectsV2", "HeadObject", "GetObject"]
         ],
         username: str | None = None,
-        need_resources: bool = False,
     ):
-        self.s3_client, self.s3_resource = get_configured_boto3_session(
+        self.s3_client = get_configured_boto3_session(
             endpoint_url,
             operation_type,
             username,
-            return_ressources=need_resources,
         )
         self.use_threads = COPERNICUSMARINE_USE_THREADS
 
     def close(self):
         self.s3_client.close()
-        if self.s3_resource:
-            self.s3_resource.meta.client.close()
 
     def __enter__(self):
         return self

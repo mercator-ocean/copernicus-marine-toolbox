@@ -50,7 +50,6 @@ class CustomS3StoreZarrV2(MutableMapping):
                 self._endpoint,
                 ["GetObject", "HeadObject", "ListObjectsV2"],
                 self._copernicus_marine_username,
-                need_resources=False,
             )
             self._session = session
         return self._session
