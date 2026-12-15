@@ -9,6 +9,8 @@ Important Information
 
 Drop support for Python 3.9 in version 2.4.0.
 
+Drop support for Python 3.10 in version 2.6.0.
+
 .. warning::
    :class: big-warning
 
@@ -54,7 +56,7 @@ Release and End-of-Life Timeline
 +=====================+==============+================+===================+======================================================+
 | 1.x                 | 2023-06      | 2025-07        | 1.3.6             | **[OBSOLETE]** First public release of new toolbox   |
 +---------------------+--------------+----------------+-------------------+------------------------------------------------------+
-| 2.x                 | 2026-10      | Not planned yet| 2.6.0             | Current stable version                               |
+| 2.x                 | 2026-10      | Not planned yet| |latest_version|  | Current stable version                               |
 +---------------------+--------------+----------------+-------------------+------------------------------------------------------+
 
 

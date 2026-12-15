@@ -14,7 +14,7 @@ Alternatively, you can use a binary.
 
 .. note::
 
-    Requires Python ``>=3.10``.
+    Requires Python |python_requirement|.
 
 
 .. note::
@@ -176,28 +176,7 @@ And from a Windows os (cmd):
 Dependencies
 **************
 
-The Copernicus Marine Toolbox has the following dependencies:
-
-- `Python <https://www.python.org/>`__ (3.10 or later)
-- `click <https://click.palletsprojects.com/>`__ (8.2.1 or later (except 8.3.0 and 8.3.1))
-- `requests <https://docs.python-requests.org/en/latest/>`__ (2.27.1 or later)
-- `xarray <https://xarray.pydata.org/>`__ (2024.10.0 or later)
-- `tqdm <https://tqdm.github.io/>`__ (4.65.0 or later)
-- `zarr <https://zarr.readthedocs.io/en/stable/>`__ (2.18.3 or later)
-- `dask <https://www.dask.org/>`__ (2024.8.1 or later)
-- `boto3 <https://boto3.amazonaws.com/v1/documentation/api/latest/index.html>`__ (1.26 or later)
-- `semver <https://python-semver.readthedocs.io/en/latest/>`__ (3.0.2 or later)
-- `pystac <https://pystac.readthedocs.io/en/stable/>`__ (1.11.0 or later)
-- `numpy <https://www.numpy.org/>`__ (2.1.0 or later)
-- `pydantic <https://docs.pydantic.dev/>`__ (2.9.1 or later)
-- `h5netcdf <https://h5netcdf.org>`__ (1.4.0 or later)
-- `arcosparse <https://pypi.org/project/arcosparse/>`__ (0.5.1 or later)
-
-Optional dependencies:
-
-- `rioxarray <https://corteva.github.io/rioxarray/stable/>`__ (0.19.0 or later)
-- `geopandas <https://geopandas.org/>`__ (1.1.4 or later)
-- `netcdf4 <https://unidata.github.io/netcdf4-python/>`__ (1.7.2 or earlier)
+.. include:: _generated/dependencies.inc
 
 .. _xarray-issue:
 
