@@ -57,6 +57,7 @@ def download_original_files(
             no_directories=get_request.no_directories,
             overwrite=get_request.overwrite,
             skip_existing=get_request.skip_existing,
+            max_concurrent_requests=max_concurrent_requests,
         )
     else:
         files_headers = S3FilesDescriptor(endpoint=endpoint, bucket=bucket)
@@ -149,18 +150,13 @@ def download_original_files(
         response.status = StatusCode.DRY_RUN
         response.message = StatusMessage.DRY_RUN
         return response
-    filenames_in = []
-    filenames_out = []
-    for s3_file in files_headers.s3_files:
-        if not s3_file.ignore:
-            filenames_in.append(s3_file.filename_in)
-            filenames_out.append(s3_file.filename_out)
+
+    files_to_download = [f for f in files_headers.s3_files if not f.ignore]
     download_files(
         username,
         endpoint,
         bucket,
-        filenames_in,
-        filenames_out,
+        files_to_download,
         max_concurrent_requests,
         disable_progress_bar,
     )
@@ -259,43 +255,33 @@ def download_files(
     username: str,
     endpoint_url: str,
     bucket: str,
-    filenames_in: list[str],
-    filenames_out: list[pathlib.Path],
+    files_to_download: list[S3FileInfo],
     max_concurrent_requests: int,
     disable_progress_bar: bool,
 ) -> None:
-    for filename_out in filenames_out:
-        parent_dir = pathlib.Path(filename_out).parent
+    for file in files_to_download:
+        parent_dir = pathlib.Path(file.filename_out).parent
         if not parent_dir.is_dir():
             pathlib.Path.mkdir(parent_dir, parents=True)
-    if max_concurrent_requests:
+
+    if not max_concurrent_requests:
+        # run_concurrently runs in serial when max_concurrent_requests <= 0
+        logger.info("Downloading files one by one...")
+
+    with ConfiguredBoto3Session(
+        endpoint_url=endpoint_url,
+        operation_type=["GetObject", "HeadObject"],
+        username=username,
+    ) as session:
         run_concurrently(
             _download_one_file,
-            [
-                (username, endpoint_url, bucket, in_file, str(out_file))
-                for in_file, out_file in zip(
-                    filenames_in,
-                    filenames_out,
-                )
-            ],
+            [(session, bucket, file) for file in files_to_download],
             max_concurrent_requests,
             tdqm_bar_configuration={
                 "disable": disable_progress_bar,
                 "desc": "Downloading files",
             },
         )
-    else:
-        logger.info("Downloading files one by one...")
-        with tqdm(
-            total=len(filenames_in),
-            disable=disable_progress_bar,
-            desc="Downloading files",
-        ) as pbar:
-            for in_file, out_file in zip(filenames_in, filenames_out):
-                _download_one_file(
-                    username, endpoint_url, bucket, in_file, str(out_file)
-                )
-                pbar.update(1)
 
 
 def _download_header(
@@ -392,6 +378,7 @@ def _download_header_for_direct_download(
     no_directories: bool,
     overwrite: bool,
     skip_existing: bool,
+    max_concurrent_requests: int,
 ) -> S3FilesDescriptor:
     files_headers = S3FilesDescriptor(endpoint=endpoint_url, bucket=bucket)
 
@@ -400,6 +387,7 @@ def _download_header_for_direct_download(
     product_id = split_path[1]
     dataset_id_with_tag = split_path[2]
 
+    full_paths = []
     for file_to_download in files_to_download:
         file_path = file_to_download.split(f"{dataset_id_with_tag}/")[-1]
         if not file_path:
@@ -412,9 +400,27 @@ def _download_header_for_direct_download(
             f"s3://{bucket}/{root_folder}/{product_id}/"
             f"{dataset_id_with_tag}/{file_path}"
         )
-        size_last_modified_and_etag = _get_file_size_last_modified_and_etag(
-            endpoint_url, bucket, full_path, username
+
+        full_paths.append(full_path)
+
+    with ConfiguredBoto3Session(
+        endpoint_url=endpoint_url,
+        operation_type=["HeadObject"],
+        username=username,
+    ) as session:
+        file_heads = dict(
+            run_concurrently(
+                _get_file_size_last_modified_and_etag,
+                [(session, bucket, full_path) for full_path in full_paths],
+                max_concurrent_requests,
+                tdqm_bar_configuration={
+                    "disable": True,
+                },
+            )
         )
+
+    for full_path in full_paths:
+        size_last_modified_and_etag = file_heads[full_path]
         if size_last_modified_and_etag:
             size, last_modified, etag = size_last_modified_and_etag
             file_to_append = S3FileInfo(
@@ -609,62 +615,54 @@ def _list_files_on_marine_data_lake_s3(
 
 
 def _get_file_size_last_modified_and_etag(
-    endpoint_url: str, bucket: str, file_in: str, username: str
-) -> tuple[int, datetime, str] | None:
-    with ConfiguredBoto3Session(
-        endpoint_url, ["HeadObject"], username
-    ) as session:
-        try:
-            s3_object = session.s3_client.head_object(
-                Bucket=bucket,
-                Key=file_in.replace(f"s3://{bucket}/", ""),
-            )
-            return (
+    session: ConfiguredBoto3Session, bucket: str, file_in: str
+) -> tuple[str, tuple[int, datetime, str] | None]:
+    try:
+        s3_object = session.s3_client.head_object(
+            Bucket=bucket,
+            Key=file_in.replace(f"s3://{bucket}/", ""),
+        )
+        return (
+            file_in,
+            (
                 s3_object["ContentLength"],
                 s3_object["LastModified"].astimezone(tz=UTC),
                 s3_object["ETag"],
+            ),
+        )
+    except ClientError as e:
+        if "404" in str(e):
+            logger.warning(
+                f"File {file_in} not found on the server. Skipping."
             )
-        except ClientError as e:
-            if "404" in str(e):
-                logger.warning(
-                    f"File {file_in} not found on the server. Skipping."
-                )
-                return None
-            else:
-                raise e
+            return file_in, None
+        else:
+            raise e
 
 
 def _download_one_file(
-    username,
-    endpoint_url: str,
+    session: ConfiguredBoto3Session,
     bucket: str,
-    file_in: str,
-    file_out: str,
+    file: S3FileInfo,
 ) -> None:
-    with ConfiguredBoto3Session(
-        endpoint_url,
-        ["GetObject", "HeadObject"],
-        username,
-        need_resources=True,
-    ) as session:
-        last_modified_date_epoch = session.s3_resource.Object(
-            bucket, file_in.replace(f"s3://{bucket}/", "")
-        ).last_modified.timestamp()
-
-        session.download_file(
-            bucket,
-            file_in.replace(f"s3://{bucket}/", ""),
-            file_out,
-        )
+    last_modified_date_epoch = datetime.fromisoformat(
+        file.last_modified
+    ).timestamp()
+    session.download_file(
+        bucket,
+        file.filename_in.replace(f"s3://{bucket}/", ""),
+        str(file.filename_out),
+    )
 
     try:
         os.utime(
-            file_out, (last_modified_date_epoch, last_modified_date_epoch)
+            file.filename_out,
+            (last_modified_date_epoch, last_modified_date_epoch),
         )
     except PermissionError:
         logger.warning(
             f"Permission to modify the last modified date "
-            f"of the file {file_out} is denied."
+            f"of the file {file.filename_out} is denied."
         )
 
 
