@@ -1,0 +1,18 @@
+Release 2.5.3
+=============
+
+Patch a bug where the output of the ``describe`` command could be incomplete in some configurations, and a security update.
+
+General
+-------
+
+* Update the ``semver`` dependency to ``semver>=3.2.0``, as lower versions have a critical security issue.
+
+Describe
+--------
+
+Fixes
+^^^^^
+
+* Fixed an issue where special characters in the output could cause errors for Windows users with Python 3.13 and lower. Now, the command line interface forces UTF-8 encoding on standard output and standard error.
+* Fixed an issue where an error while logging the ``describe`` output in the command line interface would return exit code 0 instead of 1. Now, the Toolbox returns exit code 1 when an error occurs while writing the ``describe`` output.
