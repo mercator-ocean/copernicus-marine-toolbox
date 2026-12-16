@@ -49,9 +49,6 @@ jobs:
       - name: Install library
         run: python3.13 -m poetry install --no-interaction --with dev --all-extras
       - name: Run tests
-        env:
-          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
-          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
         run: |
           if [ "${{ matrix.coverage}}" == "fast-and-without-coverage" ]; then
             python3.13 -m poetry run make run-quick-tests

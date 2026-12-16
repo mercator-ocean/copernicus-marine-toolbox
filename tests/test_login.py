@@ -19,6 +19,11 @@ from tests.test_utils import execute_in_terminal
 # and set the environment variables COPERNICUSMARINE_SERVICE_USERNAME
 # and COPERNICUSMARINE_SERVICE_PASSWORD to your Copernicus Marine credentials.
 
+# These tests exercise the authentication itself, so they run against the real
+# authentication system and require valid credentials (secrets). They are
+# excluded from the default, secret-free test run (see tests/conftest.py).
+pytestmark = pytest.mark.credentials
+
 
 def get_environment_without_crendentials():
     environment_without_crendentials = os.environ.copy()

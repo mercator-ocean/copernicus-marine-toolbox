@@ -58,6 +58,12 @@ pandas-stubs = "2.0.3.230814"
 cf-units = { version = "3.3.0", python = ">3.10, <3.14", markers = "sys_platform != 'win32'"}
 
 
+[tool.ruff.lint.per-file-ignores]
+"dataset_product_mapping.py" = ["E501"]
+"conf.py" = ["E501"]
+"test_several_metadata_catalogues.py" = ["E501"]
+"test_subset_split_on.py" = ["E501"]
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
