@@ -1,6 +1,6 @@
 [project]
 name = "copernicusmarine"
-version = "2.5.2"
+version = "2.5.3"
 description = "Command line interface and Python API for accessing Copernicus Marine data and related services."
 authors = [{ name = "Copernicus Marine User Support", email = "servicedesk.cmems@mercator-ocean.eu" }]
 readme = "README.md"
@@ -18,7 +18,7 @@ tqdm = ">=4.65.0"
 zarr = ">=2.18.3"
 dask = ">=2024.8.1"
 boto3 = ">=1.26"
-semver = ">=3.0.2"
+semver = ">=3.2.0"
 pystac = ">=1.11.0"
 numpy = ">=2.1.0"
 pydantic = "^2.9.1"
