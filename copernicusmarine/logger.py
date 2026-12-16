@@ -1,6 +1,14 @@
 import logging
 import logging.config
+import sys
 import time
+
+
+class FailFastStreamHandler(logging.StreamHandler):
+    def handleError(self, record):
+        super().handleError(record)
+        sys.exit(1)
+
 
 logging_configuration_dict = {
     "disable_existing_loggers": False,
@@ -18,6 +26,12 @@ logging_configuration_dict = {
             "level": "DEBUG",
             "stream": "ext://sys.stderr",
         },
+        "console_blank_describe": {
+            "()": FailFastStreamHandler,
+            "formatter": "blank",
+            "level": "DEBUG",
+            "stream": "ext://sys.stdout",
+        },
         "console_blank": {
             "class": "logging.StreamHandler",
             "formatter": "blank",
@@ -26,6 +40,11 @@ logging_configuration_dict = {
         },
     },
     "loggers": {
+        "copernicusmarine_describe_logger": {
+            "handlers": ["console_blank_describe"],
+            "level": "INFO",
+            "propagate": False,
+        },
         "copernicusmarine_blank_logger": {
             "handlers": ["console_blank"],
             "level": "INFO",

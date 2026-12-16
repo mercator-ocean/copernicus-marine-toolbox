@@ -18,7 +18,7 @@ from copernicusmarine.core_functions.fields_query_builder import (
 )
 
 logger = logging.getLogger("copernicusmarine")
-blank_logger = logging.getLogger("copernicusmarine_blank_logger")
+blank_logger = logging.getLogger("copernicusmarine_describe_logger")
 
 
 @click.group()
