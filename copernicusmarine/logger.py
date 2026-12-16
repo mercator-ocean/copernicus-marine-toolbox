@@ -1,12 +1,7 @@
-import io
 import logging
 import logging.config
 import sys
 import time
-
-for stream in (sys.stdout, sys.stderr):
-    if isinstance(stream, io.TextIOWrapper):
-        stream.reconfigure(encoding="utf-8")
 
 
 class FailFastStreamHandler(logging.StreamHandler):

@@ -1,4 +1,6 @@
+import io
 import multiprocessing
+import sys
 import warnings
 
 # Silence the pkg_resources deprecation warning emitted by bundled
@@ -36,7 +38,14 @@ def base_command_line_interface():
     pass
 
 
+def _reconfigure_standard_streams_to_utf8() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
+
+
 def command_line_interface():
+    _reconfigure_standard_streams_to_utf8()
     base_command_line_interface(windows_expand_args=False)
 
 

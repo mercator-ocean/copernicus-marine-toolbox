@@ -1,3 +1,5 @@
+import codecs
+import os
 import subprocess
 import sys
 
@@ -30,3 +32,24 @@ class TestLogger:
         output = _log_with_bad_format_args("copernicusmarine_blank_logger")
         assert output.returncode == 0
         assert "--- Logging error ---" in output.stderr
+
+    def test_import_does_not_change_standard_streams_encoding(self):
+        script = (
+            "import sys\n"
+            "import copernicusmarine\n"
+            "print(sys.stdout.encoding, sys.stderr.encoding)\n"
+        )
+        output = subprocess.run(
+            [sys.executable, "-c", script],
+            capture_output=True,
+            text=True,
+            encoding="latin-1",
+            env={**os.environ, "PYTHONIOENCODING": "latin-1"},
+            timeout=120,
+        )
+        assert output.returncode == 0, output.stderr
+        latin_1 = codecs.lookup("latin-1").name
+        assert [codecs.lookup(e).name for e in output.stdout.split()] == [
+            latin_1,
+            latin_1,
+        ]
