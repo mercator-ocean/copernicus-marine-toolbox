@@ -11,6 +11,7 @@ New Features
 
 * Drop support for Python 3.10. The minimum supported Python version is now 3.11.
 * Added an environment variable ``COPERNICUSMARINE_MAX_POOL_CONNECTIONS`` to set the maximum number of connections in the connection pool for HTTP requests. Default is ``10``.
+* Added support for comments in request files for both ``get`` and ``subset``. JSON request files can now include comments using ``//`` or block comments ``/* ... */``.
 
 Login
 ------
