@@ -342,6 +342,7 @@ class TestGet:
         assert self.output.returncode == 0
         assert "No data to download" not in self.output.stderr
 
+    # test now
     def test_file_list_filter(self, tmp_path):
         dataset_id = "cmems_obs-sl_glo_phy-ssh_nrt_allsat-l4-duacs-0.25deg_P1D"
         command = [
